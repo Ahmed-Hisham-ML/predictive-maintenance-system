@@ -5,6 +5,8 @@ A Python-based rule-driven system for monitoring the condition of electric motor
 The system loads motor configuration, sensor readings, and maintenance history from CSV files. It validates the input data, analyzes motor conditions, detects faults, calculates sensor statistics, and generates maintenance recommendations through an interactive command-line interface.
 
 > **Current version:** V1.0.0
+>
+> **V2** (SQLite database, pandas rules, simulator, plots) is in [v2/](v2/).
 
 ---
 
@@ -60,19 +62,19 @@ The system uses the following project-specific thresholds:
 
 | Parameter | Warning | Critical |
 |---|---:|---:|
-| Temperature | ≥ 75°C | ≥ 90°C |
-| Vibration | ≥ 4 | ≥ 7 |
-| Current | ≥ 110% of nominal | ≥ 130% of nominal |
-| RPM | ≤ 95% of nominal | ≤ 85% of nominal |
+| Temperature | > 75°C | > 90°C |
+| Vibration | > 4 | > 7 |
+| Current | > 110% of nominal | > 130% of nominal |
+| RPM | < 95% of nominal | < 85% of nominal |
 
-These thresholds are **project-specific** and are not intended to represent industrial standards.
+These thresholds are **project-specific** and are not intended to represent industrial standards. Comparisons are strict: a value exactly on a limit is still in the lower class.
 
 ### Condition Classification
 
 The overall condition of a motor is determined using the worst detected parameter condition:
 
-- **`CRITICAL`** — at least one parameter reaches its critical threshold.
-- **`WARNING`** — no critical condition exists, but at least one parameter reaches its warning threshold.
+- **`CRITICAL`** — at least one parameter exceeds its critical threshold.
+- **`WARNING`** — no critical condition exists, but at least one parameter exceeds its warning threshold.
 - **`NORMAL`** — all monitored parameters remain within the normal range.
 
 Current and RPM are evaluated relative to the nominal values defined for each motor.
@@ -220,6 +222,8 @@ date,motor_id,issue,action,status
 ```
 
 The `motor_id` field connects the motor configuration, sensor readings, and maintenance records.
+
+The sample files in `data/` are synthetic: they were written by hand to demonstrate every condition.
 
 ---
 
@@ -401,6 +405,7 @@ The current V1 implementation has several limitations:
 - The system does not currently use machine learning.
 - Sensor readings are analyzed from the available dataset rather than continuously streamed from physical sensors.
 - Maintenance recommendations are predefined based on detected fault categories.
+- A motor's condition comes from its worst reading in the whole dataset, so one old bad reading keeps the motor flagged (V2 judges the last 24 hours instead).
 
 ---
 
@@ -412,11 +417,11 @@ Possible future improvements include:
 
 Integrate the system with real sensor sources or an IoT platform to process motor measurements continuously.
 
-### Database Integration
+### Database Integration — done in V2
 
 Replace or supplement CSV storage with a database for larger datasets and persistent monitoring history.
 
-### Data Visualization
+### Data Visualization — partly done in V2 (static plots)
 
 Add dashboards and time-series visualizations for:
 
@@ -475,7 +480,7 @@ V1 provides:
 
 Mechatronics Engineer focused on Python, Machine Learning, and AI.
 
-GitHub: [Ahmed-Hisham-AI](https://github.com/Ahmed-Hisham-AI)
+GitHub: [Ahmed-Hisham-ML](https://github.com/Ahmed-Hisham-ML)
 
 ---
 
