@@ -1,0 +1,60 @@
+erDiagram
+    motors ||--o{ sensor_readings : "has"
+    motors ||--o{ maintenance_logs : "has"
+    motors ||--o| simulation_truth : "may have"
+    sensor_readings ||--o{ detected_faults : "triggers"
+    faults ||--o{ detected_faults : "classifies"
+    faults ||--o{ simulation_truth : "injected as"
+    thresholds ||--o{ faults : "defines limits for"
+
+    motors {
+        TEXT id PK
+        TEXT name
+        REAL nominal_current
+        REAL nominal_rpm
+    }
+    sensor_readings {
+        INTEGER id PK
+        TEXT motor_id FK
+        NUMERIC timestamp
+        REAL temperature
+        REAL vibration
+        REAL current
+        REAL rpm
+        REAL operating_hours
+    }
+    maintenance_logs {
+        INTEGER id PK
+        TEXT motor_id FK
+        NUMERIC date
+        TEXT issue
+        TEXT action
+        TEXT status
+    }
+    thresholds {
+        INTEGER id PK
+        TEXT parameter UK
+        REAL warning
+        REAL critical
+        TEXT basis
+        TEXT direction
+    }
+    faults {
+        INTEGER id PK
+        TEXT name UK
+        TEXT parameter FK
+        TEXT recommendation
+    }
+    detected_faults {
+        INTEGER reading_id PK, FK
+        INTEGER fault_id PK, FK
+        TEXT severity
+    }
+    simulation_truth {
+        INTEGER id PK
+        TEXT motor_id FK, UK
+        INTEGER fault_id FK
+        TEXT start_time
+        TEXT full_fault_time
+        TEXT repair_time
+    }

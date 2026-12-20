@@ -1,0 +1,8 @@
+flowchart LR
+    CSV[V1 CSV files] -->|ingest.py| DB[(motors.db)]
+    SIM[simulate.py] --> DB
+    DB -->|db.py| DF[pandas DataFrames]
+    DF -->|rules.py| LV[levels, conditions, faults]
+    LV --> CLI[project.py + report.py]
+    LV --> PLT[plots.py]
+    LV -->|detected_faults| DB

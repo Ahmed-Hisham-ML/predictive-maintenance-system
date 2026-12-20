@@ -35,16 +35,8 @@ V1 is kept untouched in the repository (tag `v1.0.0`).
 
 ## How it works
 
-```mermaid
-flowchart LR
-    CSV[V1 CSV files] -->|ingest.py| DB[(motors.db)]
-    SIM[simulate.py] --> DB
-    DB -->|db.py| DF[pandas DataFrames]
-    DF -->|rules.py| LV[levels, conditions, faults]
-    LV --> CLI[project.py + report.py]
-    LV --> PLT[plots.py]
-    LV -->|detected_faults| DB
-```
+![How the program fits together](docs/architecture.png)
+
 
 1. `ingest.py` validates the V1 CSV files and copies them into the database once.
 2. `simulate.py` (optional) adds simulated motors, readings, maintenance logs and the ground truth.
@@ -54,70 +46,10 @@ flowchart LR
 
 ## Database design
 
-The schema comes from my CS50 SQL final project and gained one table (`simulation_truth`) in V2.
+The schema comes from my CS50 SQL final project and gained one table (`simulation_truth`) in V2. The diagram sources are in `docs/erd.mmd` and `docs/architecture.mmd`.
 
-```mermaid
-erDiagram
-    motors ||--o{ sensor_readings : "has"
-    motors ||--o{ maintenance_logs : "has"
-    motors ||--o| simulation_truth : "may have"
-    sensor_readings ||--o{ detected_faults : "triggers"
-    faults ||--o{ detected_faults : "classifies"
-    faults ||--o{ simulation_truth : "injected as"
-    thresholds ||--o{ faults : "defines limits for"
+![Entity-relationship diagram](docs/erd.png)
 
-    motors {
-        TEXT id PK
-        TEXT name
-        REAL nominal_current
-        REAL nominal_rpm
-    }
-    sensor_readings {
-        INTEGER id PK
-        TEXT motor_id FK
-        NUMERIC timestamp
-        REAL temperature
-        REAL vibration
-        REAL current
-        REAL rpm
-        REAL operating_hours
-    }
-    maintenance_logs {
-        INTEGER id PK
-        TEXT motor_id FK
-        NUMERIC date
-        TEXT issue
-        TEXT action
-        TEXT status
-    }
-    thresholds {
-        INTEGER id PK
-        TEXT parameter UK
-        REAL warning
-        REAL critical
-        TEXT basis
-        TEXT direction
-    }
-    faults {
-        INTEGER id PK
-        TEXT name UK
-        TEXT parameter FK
-        TEXT recommendation
-    }
-    detected_faults {
-        INTEGER reading_id PK
-        INTEGER fault_id PK
-        TEXT severity
-    }
-    simulation_truth {
-        INTEGER id PK
-        TEXT motor_id FK
-        INTEGER fault_id FK
-        TEXT start_time
-        TEXT full_fault_time
-        TEXT repair_time
-    }
-```
 
 - **`thresholds`** holds the limits instead of hard-coding them. `basis` says whether a limit is absolute or a ratio of the motor's nominal value; `direction` says whether a value is abnormal above or below it (low RPM).
 - **`detected_faults`** is derived data (which fault was found in which reading) stored on purpose to keep history. The program rewrites it from the rules every time it starts, so it never drifts out of sync.
