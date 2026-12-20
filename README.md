@@ -4,9 +4,9 @@ A Python-based rule-driven system for monitoring the condition of electric motor
 
 The system loads motor configuration, sensor readings, and maintenance history from CSV files. It validates the input data, analyzes motor conditions, detects faults, calculates sensor statistics, and generates maintenance recommendations through an interactive command-line interface.
 
-> **Current version:** V1.0.0
+> **Latest version: V2.0.0** — SQLite database, pandas rules, simulator and plots. See [v2/](v2/).
 >
-> **V2** (SQLite database, pandas rules, simulator, plots) is in [v2/](v2/).
+> This page documents **V1.0.0** (CSV files, object-oriented design), which stays in this folder.
 
 ---
 
